@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusForge AI — Smart Productivity Coach</title>
+  <meta name="description" content="FocusForge AI analyzes your focus sessions and uses AI to provide personalized productivity insights and improvement strategies." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Animated background mesh -->
+  <div class="bg-mesh"></div>
+
+  <!-- ====== NAVBAR ====== -->
+  <nav class="navbar">
+    <div class="logo">
+      <div class="icon">🔥</div>
+      <span class="text-gradient">FocusForge</span><span style="color:var(--text-dim);font-weight:400;">AI</span>
+    </div>
+    <div class="nav-links">
+      <button data-page="landing" class="active">Home</button>
+      <button data-page="setup">New Session</button>
+      <button data-page="dashboard">Dashboard</button>
+      <button data-page="coach">AI Coach</button>
+    </div>
+  </nav>
+
+  <!-- ====== PAGE 1: LANDING ====== -->
+  <section id="landing" class="page">
+    <div class="hero animate-in">
+      <div class="hero-badge">
+        <span></span> AI-Powered Productivity
+      </div>
+      <h1>Master Your <span class="text-gradient">Focus</span> with AI</h1>
+      <p>
+        FocusForge AI tracks your focus sessions, analyzes distraction patterns,
+        and delivers personalized strategies to help you achieve deep work every day.
+      </p>
+      <div class="hero-buttons">
+        <button id="heroStartBtn" class="btn-primary">
+          🚀 Start Focusing
+        </button>
+        <button id="heroDashBtn" class="btn-secondary">
+          📊 View Dashboard
+        </button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat animate-in delay-1">
+          <h3 id="heroSessions" class="text-gradient">0</h3>
+          <p>Sessions</p>
+        </div>
+        <div class="stat animate-in delay-2">
+          <h3 id="heroFocus" class="text-gradient">0 min</h3>
+          <p>Avg Focus</p>
+        </div>
+        <div class="stat animate-in delay-3">
+          <h3 id="heroEff" class="text-gradient">0%</h3>
+          <p>Efficiency</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== PAGE 2: SESSION SETUP ====== -->
+  <section id="setup" class="page hidden">
+    <div class="setup-card glass animate-in">
+      <h2>New Focus Session</h2>
+      <p class="sub">Set your task and duration, then dive into deep work.</p>
+
+      <div class="form-group">
+        <label for="taskNameInput">Task Name</label>
+        <input id="taskNameInput" type="text" placeholder="e.g. Study Chapter 5, Write report…" autocomplete="off" />
+      </div>
+
+      <div class="form-group">
+        <label for="durationInput">Duration (minutes)</label>
+        <input id="durationInput" type="number" min="1" max="180" placeholder="25" />
+        <div class="duration-presets">
+          <button data-min="15">15 min</button>
+          <button data-min="25" class="active">25 min</button>
+          <button data-min="45">45 min</button>
+          <button data-min="60">60 min</button>
+          <button data-min="90">90 min</button>
+        </div>
+      </div>
+
+      <button id="beginSessionBtn" class="btn-primary">
+        ▶ Begin Session
+      </button>
+    </div>
+  </section>
+
+  <!-- ====== PAGE 3: LIVE FOCUS MODE ====== -->
+  <section id="focus" class="page hidden">
+    <div class="focus-container animate-in">
+      <p class="focus-task-name" id="focusTaskName">—</p>
+
+      <!-- SVG Timer Ring -->
+      <div class="timer-ring-wrap">
+        <svg viewBox="0 0 260 260">
+          <defs>
+            <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="var(--primary-light)" />
+              <stop offset="100%" stop-color="var(--accent)" />
+            </linearGradient>
+          </defs>
+          <circle class="timer-ring-bg" cx="130" cy="130" r="120" />
+          <circle id="timerRingProgress" class="timer-ring-progress" cx="130" cy="130" r="120"
+                  stroke-dasharray="753.98" stroke-dashoffset="753.98" />
+        </svg>
+        <div class="timer-display">
+          <div class="time mono" id="timerTime">25:00</div>
+          <div class="label" id="timerLabel">ready</div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="focus-controls">
+        <button id="stopBtn" class="btn-icon" title="End Session">⏹</button>
+        <button id="playBtn" class="btn-icon btn-play" title="Pause">⏸</button>
+        <!-- placeholder for symmetry -->
+        <div style="width:56px;"></div>
+      </div>
+
+      <!-- Distraction Tracking -->
+      <div class="distraction-section">
+        <button id="distractBtn" class="btn-distraction">
+          ⚡ Log Distraction
+        </button>
+        <div class="distraction-count">
+          Distractions: <span class="count" id="distractionCountVal">0</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== DISTRACTION MODAL ====== -->
+  <div id="distractionModal" class="modal-overlay hidden">
+    <div class="modal glass">
+      <h3>What distracted you?</h3>
+      <div class="reasons">
+        <button class="reason-btn" data-reason="Phone">
+          <span class="emoji">📱</span> Phone
+        </button>
+        <button class="reason-btn" data-reason="Social Media">
+          <span class="emoji">💬</span> Social Media
+        </button>
+        <button class="reason-btn" data-reason="Noise">
+          <span class="emoji">🔊</span> Noise
+        </button>
+        <button class="reason-btn" data-reason="Thoughts">
+          <span class="emoji">💭</span> Thoughts
+        </button>
+        <button class="reason-btn" data-reason="People">
+          <span class="emoji">🗣️</span> People
+        </button>
+        <button class="reason-btn" data-reason="Other">
+          <span class="emoji">❓</span> Other
+        </button>
+      </div>
+      <button class="modal-close">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ====== PAGE 4: ANALYTICS DASHBOARD ====== -->
+  <section id="dashboard" class="page hidden">
+    <div class="container">
+      <div class="dash-header animate-in">
+        <h2>Analytics <span class="text-gradient">Dashboard</span></h2>
+        <p>Your productivity at a glance</p>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="stats-grid animate-in delay-1">
+        <div class="stat-card glass">
+          <div class="stat-icon purple">🎯</div>
+          <div class="stat-value" id="statSessions">0</div>
+          <div class="stat-label">Total Sessions</div>
+        </div>
+        <div class="stat-card glass">
+          <div class="stat-icon cyan">⏱️</div>
+          <div class="stat-value" id="statFocusTime">0 min</div>
+          <div class="stat-label">Focus Time</div>
+        </div>
+        <div class="stat-card glass">
+          <div class="stat-icon amber">⚡</div>
+          <div class="stat-value" id="statDistractions">0</div>
+          <div class="stat-label">Distractions</div>
+        </div>
+        <div class="stat-card glass">
+          <div class="stat-icon green">📊</div>
+          <div class="stat-value" id="statAvgSession">0 min</div>
+          <div class="stat-label">Avg Session</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-grid animate-in delay-2">
+        <!-- Bar chart: Focus by weekday -->
+        <div class="chart-card glass">
+          <h3>Focus by Day of Week</h3>
+          <div class="bar-chart" id="barChart">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Efficiency ring -->
+        <div class="chart-card glass text-center">
+          <h3>Overall Efficiency</h3>
+          <div class="efficiency-ring-wrap">
+            <svg viewBox="0 0 160 160">
+              <defs>
+                <linearGradient id="effGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="var(--success)" />
+                  <stop offset="100%" stop-color="var(--accent)" />
+                </linearGradient>
+              </defs>
+              <circle class="eff-bg" cx="80" cy="80" r="65" />
+              <circle id="effRingProgress" class="eff-progress" cx="80" cy="80" r="65"
+                      stroke="url(#effGrad)"
+                      stroke-dasharray="408.41" stroke-dashoffset="408.41" />
+            </svg>
+            <div class="efficiency-text">
+              <div class="pct" id="effPct">0%</div>
+              <div class="lbl">Efficiency</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Session History -->
+      <div class="history-card glass animate-in delay-3">
+        <h3>Recent Sessions</h3>
+        <div id="noDataMsg" class="no-data">
+          No sessions yet. Start your first focus session! 🚀
+        </div>
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Planned</th>
+              <th>Actual</th>
+              <th>Distractions</th>
+              <th>Efficiency</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="sessionTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== PAGE 5: AI FOCUS COACH ====== -->
+  <section id="coach" class="page hidden">
+    <div class="container">
+      <div class="coach-header animate-in">
+        <h2>AI Focus <span class="text-gradient">Coach</span></h2>
+        <p>Powered by Gemini — Personalized productivity insights from your focus data</p>
+      </div>
+
+      <!-- API Key Input -->
+      <div class="api-key-section glass animate-in delay-1">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="apiKeyInput">Gemini API Key</label>
+            <input id="apiKeyInput" type="password" placeholder="Paste your Gemini API key here…" />
+          </div>
+          <button id="saveKeyBtn" class="btn-save-key">Save Key</button>
+        </div>
+        <div id="keyStatus" class="key-status missing">⚠ Enter your Gemini API key to unlock AI features</div>
+      </div>
+
+      <!-- AI Insight Cards -->
+      <div class="coach-grid animate-in delay-2">
+        <!-- Pattern Analysis -->
+        <div class="coach-card glass">
+          <div class="card-header">
+            <div class="card-icon" style="background:rgba(124,58,237,.15);">🔍</div>
+            <div class="card-title">Focus Pattern Analysis</div>
+          </div>
+          <div class="card-body" id="patternInsight">
+            Click "Analyze" to let AI find patterns in your focus sessions.
+          </div>
+          <div style="margin-top:16px;">
+            <button id="analyzePatternsBtn" class="btn-analyze" data-label="Analyze Patterns">
+              <span class="spinner hidden"></span>
+              <span class="btn-label">Analyze Patterns</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Personalized Suggestions -->
+        <div class="coach-card glass">
+          <div class="card-header">
+            <div class="card-icon" style="background:rgba(6,182,212,.15);">💡</div>
+            <div class="card-title">Personalized Suggestions</div>
+          </div>
+          <div class="card-body" id="suggestionInsight">
+            Get AI-powered tips tailored to your unique focus behavior.
+          </div>
+          <div style="margin-top:16px;">
+            <button id="getSuggestionsBtn" class="btn-analyze" data-label="Get Suggestions">
+              <span class="spinner hidden"></span>
+              <span class="btn-label">Get Suggestions</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly Summary (full width) -->
+      <div class="coach-card glass animate-in delay-3" style="margin-bottom:32px;">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(34,197,94,.15);">📅</div>
+          <div class="card-title">Weekly Focus Summary</div>
+        </div>
+        <div class="card-body" id="weeklyInsight">
+          See your weekly productivity report generated by AI.
+        </div>
+        <div style="margin-top:16px;">
+          <button id="weeklySummaryBtn" class="btn-analyze" data-label="Generate Summary">
+            <span class="spinner hidden"></span>
+            <span class="btn-label">Generate Summary</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== SCRIPTS (order matters) ====== -->
+  <script src="js/store.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
